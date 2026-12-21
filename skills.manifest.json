@@ -2,6 +2,149 @@
   "schemaVersion": 1,
   "skills": [
     {
+      "name": "afk",
+      "kind": "external",
+      "path": "external/afk",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/afk",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-accessibility",
+      "kind": "external",
+      "path": "external/better-accessibility",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-accessibility",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-colors",
+      "kind": "external",
+      "path": "external/better-colors",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-colors",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-interface",
+      "kind": "external",
+      "path": "external/better-interface",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-interface",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-layout",
+      "kind": "external",
+      "path": "external/better-layout",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-layout",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-motion",
+      "kind": "external",
+      "path": "external/better-motion",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-motion",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-typography",
+      "kind": "external",
+      "path": "external/better-typography",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-typography",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-ui",
+      "kind": "external",
+      "path": "external/better-ui",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-ui",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "better-writing",
+      "kind": "external",
+      "path": "external/better-writing",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/better-writing",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "break",
+      "kind": "external",
+      "path": "external/break",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/break",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "build-design",
+      "kind": "external",
+      "path": "external/build-design",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/build-design",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
       "name": "design-taste-frontend",
       "kind": "external",
       "path": "external/design-taste-frontend",
@@ -12,6 +155,19 @@
         "repoPath": "skills/taste-skill",
         "branch": "main",
         "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "explain-interface",
+      "kind": "external",
+      "path": "external/explain-interface",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/explain-interface",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
       "license": "MIT"
@@ -45,6 +201,32 @@
       "license": "MIT"
     },
     {
+      "name": "interface-review",
+      "kind": "external",
+      "path": "external/interface-review",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/interface-review",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "state-machine",
+      "kind": "external",
+      "path": "external/state-machine",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/state-machine",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
       "name": "taste-copywriting",
       "kind": "external",
       "path": "external/taste-copywriting",
@@ -55,6 +237,45 @@
         "repoPath": "skills/taste-copywriting",
         "branch": "main",
         "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "upskill",
+      "kind": "external",
+      "path": "external/upskill",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/upskill",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "variant",
+      "kind": "external",
+      "path": "external/variant",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/variant",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "viewport-audit",
+      "kind": "external",
+      "path": "external/viewport-audit",
+      "source": {
+        "repoUrl": "https://github.com/jakubkrehel/skills",
+        "repoPath": "skills/viewport-audit",
+        "branch": "main",
+        "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
       "license": "MIT"
