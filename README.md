@@ -42,6 +42,8 @@ go build -o bin/skill-hive ./cmd/skill-hive
 | 技能名 | 路径 | 版本 / 来源 | 说明 |
 | --- | --- | --- | --- |
 | `design-taste-frontend` | [external/design-taste-frontend](external/design-taste-frontend/SKILL.md) | `2.6.0` · [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) ([Guide](https://www.tasteskill.dev/guide)) | 网站、落地页、产品页、作品集与仪表盘的端到端设计与浏览器自检技能 |
+| `golang-dependency-management` | [external/golang-dependency-management](external/golang-dependency-management/SKILL.md) | `1.3.1` · [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | Go 依赖管理、MVS、replace/exclude/retract、govulncheck 与 workspace 规范 |
+| `golang-modernize` | [external/golang-modernize](external/golang-modernize/SKILL.md) | `1.5.1` · [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | Go 新版本语法、标准库升级、测试与工具链现代化指南 |
 | `taste-copywriting` | [external/taste-copywriting](external/taste-copywriting/SKILL.md) | `2.6.0` · [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 网站与界面文案撰写/改写技能，可独立使用 |
 
 ### 自建技能 (`custom/`)

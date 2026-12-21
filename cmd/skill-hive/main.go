@@ -125,6 +125,29 @@ func resolveRepoRoot(explicit string) (string, error) {
 	}
 }
 
+// reorderFlags places flag arguments before positional arguments so Go's stdlib
+// flag.FlagSet accepts `skill-hive import <repo> --skill a,b` cleanly.
+func reorderFlags(args []string) []string {
+	var flags, pos []string
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if a == "--" {
+			pos = append(pos, args[i:]...)
+			break
+		}
+		if strings.HasPrefix(a, "-") && len(a) > 1 {
+			flags = append(flags, a)
+			if !strings.Contains(a, "=") && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+				flags = append(flags, args[i+1])
+				i++
+			}
+			continue
+		}
+		pos = append(pos, a)
+	}
+	return append(flags, pos...)
+}
+
 func runList(h *hive.Hive, args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("list", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -165,7 +188,7 @@ func runImport(ctx context.Context, h *hive.Hive, args []string, stdout, stderr 
 	repoPath := fs.String("path", "", "upstream subpath to a single skill directory")
 	guideURL := fs.String("guide", "", "optional guide/documentation URL to record")
 	skillsFilter := fs.String("skill", "", "comma-separated skill names to import")
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(reorderFlags(args)); err != nil {
 		return err
 	}
 	if fs.NArg() < 1 {
@@ -223,7 +246,7 @@ func runNew(h *hive.Hive, args []string, stdout, stderr io.Writer) error {
 	desc := fs.String("desc", "", "skill description")
 	version := fs.String("version", "0.1.0", "initial version")
 	license := fs.String("license", "", "license identifier")
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(reorderFlags(args)); err != nil {
 		return err
 	}
 	if fs.NArg() < 1 {
@@ -276,7 +299,7 @@ func runLink(h *hive.Hive, args []string, stdout, stderr io.Writer) error {
 	customTarget := fs.String("target", "", "explicit target skills directory")
 	force := fs.Bool("force", false, "replace existing symlinks or back up existing directories")
 	uninstall := fs.Bool("uninstall", false, "remove symlinks pointing into this skill-hive")
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(reorderFlags(args)); err != nil {
 		return err
 	}
 

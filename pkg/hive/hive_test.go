@@ -59,6 +59,11 @@ func TestParseFrontmatter(t *testing.T) {
 			want:  Frontmatter{Name: "design-taste-frontend", Description: "Design distinctive websites and dashboards."},
 		},
 		{
+			name:  "nested metadata version and license",
+			input: "---\nname: golang-modernize\ndescription: Modernize Go code\nlicense: MIT\nmetadata:\n  author: samber\n  version: \"1.5.1\"\n---\n",
+			want:  Frontmatter{Name: "golang-modernize", Description: "Modernize Go code", Version: "1.5.1", License: "MIT"},
+		},
+		{
 			name:    "missing opening delimiter",
 			input:   "name: bad\n---\n",
 			wantErr: ErrInvalidSkill,

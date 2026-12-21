@@ -82,6 +82,8 @@ type Source struct {
 type Frontmatter struct {
 	Name        string
 	Description string
+	Version     string
+	License     string
 }
 
 // Config configures a Hive repository manager.
@@ -225,8 +227,8 @@ func ParseFrontmatter(content []byte) (Frontmatter, error) {
 			continue
 		}
 
-		if (strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t")) && currentKey == "description" {
-			if blockScalar || trimmed != "" {
+		if strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t") {
+			if currentKey == "description" && (blockScalar || trimmed != "") {
 				descLines = append(descLines, trimmed)
 			}
 			continue
@@ -246,6 +248,14 @@ func ParseFrontmatter(content []byte) (Frontmatter, error) {
 		switch key {
 		case "name":
 			fm.Name = trimQuotes(val)
+		case "version":
+			if fm.Version == "" {
+				fm.Version = trimQuotes(val)
+			}
+		case "license":
+			if fm.License == "" {
+				fm.License = trimQuotes(val)
+			}
 		case "description":
 			if val == ">" || val == ">-" || val == "|" || val == "|-" {
 				blockScalar = true
@@ -255,6 +265,10 @@ func ParseFrontmatter(content []byte) (Frontmatter, error) {
 		}
 	}
 	flushDesc()
+
+	if fm.Version == "" {
+		fm.Version = extractMetadataField(lines[1:end], "version")
+	}
 
 	if fm.Name == "" {
 		return Frontmatter{}, fmt.Errorf("%w: missing frontmatter name", ErrInvalidSkill)
@@ -272,6 +286,30 @@ func trimQuotes(s string) string {
 		}
 	}
 	return s
+}
+
+func extractMetadataField(lines []string, field string) string {
+	inMeta := false
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		if !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t") {
+			inMeta = strings.TrimSpace(strings.SplitN(line, ":", 2)[0]) == "metadata"
+			continue
+		}
+		if !inMeta {
+			continue
+		}
+		if strings.HasPrefix(line, "  ") && !strings.HasPrefix(line, "   ") {
+			k, v, ok := strings.Cut(trimmed, ":")
+			if ok && strings.TrimSpace(k) == field {
+				return trimQuotes(strings.TrimSpace(v))
+			}
+		}
+	}
+	return ""
 }
 
 func isValidSkillName(name string) bool {

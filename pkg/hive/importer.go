@@ -138,12 +138,21 @@ func (h *Hive) Import(ctx context.Context, cfg ImportConfig) (ImportResult, erro
 			}
 		}
 
+		skillVersion := version
+		if skillVersion == "" {
+			skillVersion = fm.Version
+		}
+		skillLicense := repoLicense
+		if skillLicense == "" {
+			skillLicense = fm.License
+		}
+
 		skill := Skill{
 			Name:    fm.Name,
 			Kind:    KindExternal,
 			Path:    dstRel,
-			Version: version,
-			License: repoLicense,
+			Version: skillVersion,
+			License: skillLicense,
 			Source: &Source{
 				GuideURL:   cfg.GuideURL,
 				RepoURL:    repoURL,
