@@ -1,0 +1,276 @@
+package hive
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+type fakeRunner struct {
+	calls [][]string
+	fn    func(ctx context.Context, dir, name string, args ...string) (string, error)
+}
+
+func (f *fakeRunner) Run(ctx context.Context, dir, name string, args ...string) (string, error) {
+	call := append([]string{dir, name}, args...)
+	f.calls = append(f.calls, call)
+	if f.fn != nil {
+		return f.fn(ctx, dir, name, args...)
+	}
+	return "", nil
+}
+
+func newTestHive(t *testing.T, runner Runner) *Hive {
+	t.Helper()
+	root := t.TempDir()
+	h, err := New(Config{
+		RepoRoot: root,
+		Runner:   runner,
+		Now:      func() time.Time { return time.Date(2026, 12, 21, 11, 30, 0, 0, time.UTC) },
+	})
+	if err != nil {
+		t.Fatalf("New() unexpected error: %v", err)
+	}
+	return h
+}
+
+func TestParseFrontmatter(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    Frontmatter
+		wantErr error
+	}{
+		{
+			name:  "single line quoted",
+			input: "---\nname: taste-copywriting\ndescription: \"Write plain copy.\"\n---\n# Body\n",
+			want:  Frontmatter{Name: "taste-copywriting", Description: "Write plain copy."},
+		},
+		{
+			name:  "folded block scalar",
+			input: "---\nname: design-taste-frontend\ndescription: >-\n  Design distinctive websites\n  and dashboards.\n---\n",
+			want:  Frontmatter{Name: "design-taste-frontend", Description: "Design distinctive websites and dashboards."},
+		},
+		{
+			name:    "missing opening delimiter",
+			input:   "name: bad\n---\n",
+			wantErr: ErrInvalidSkill,
+		},
+		{
+			name:    "missing closing delimiter",
+			input:   "---\nname: bad\n",
+			wantErr: ErrInvalidSkill,
+		},
+		{
+			name:    "invalid skill name",
+			input:   "---\nname: Bad_Name\n---\n",
+			wantErr: ErrInvalidSkill,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := ParseFrontmatter([]byte(tc.input))
+			if tc.wantErr != nil {
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("ParseFrontmatter() error = %v, want %v", err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("ParseFrontmatter() unexpected error: %v", err)
+			}
+			if got != tc.want {
+				t.Fatalf("ParseFrontmatter() = %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+func FuzzParseFrontmatter(f *testing.F) {
+	f.Add([]byte("---\nname: demo-skill\ndescription: hello\n---\n"))
+	f.Add([]byte("---\nname: broken\n"))
+	f.Fuzz(func(t *testing.T, data []byte) {
+		_, _ = ParseFrontmatter(data)
+	})
+}
+
+func TestCreateCustomAndDoctor(t *testing.T) {
+	h := newTestHive(t, &fakeRunner{})
+
+	created, err := h.CreateCustom(NewCustomConfig{
+		Name:        "my-skill",
+		Description: "My custom workflow",
+	})
+	if err != nil {
+		t.Fatalf("CreateCustom() error: %v", err)
+	}
+	if created.Kind != KindCustom || created.Path != "custom/my-skill" {
+		t.Fatalf("CreateCustom() = %+v", created)
+	}
+
+	if _, err := h.CreateCustom(NewCustomConfig{Name: "my-skill"}); !errors.Is(err, ErrSkillExists) {
+		t.Fatalf("duplicate CreateCustom() error = %v, want ErrSkillExists", err)
+	}
+
+	rep, err := h.Doctor()
+	if err != nil {
+		t.Fatalf("Doctor() error: %v", err)
+	}
+	if rep.HasErrors || !rep.ManifestPresent || len(rep.Skills) != 1 {
+		t.Fatalf("Doctor() unexpected report: %+v", rep)
+	}
+
+	// Add an unindexed skill directory on disk and verify doctor detects it.
+	unindexed := filepath.Join(h.RepoRoot(), KindExternal, "orphan-skill")
+	if err := os.MkdirAll(unindexed, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(unindexed, "SKILL.md"), []byte("---\nname: orphan-skill\ndescription: orphan\n---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep, err = h.Doctor()
+	if err != nil {
+		t.Fatalf("Doctor() error: %v", err)
+	}
+	if !rep.HasErrors || len(rep.UnindexedPaths) != 1 || rep.UnindexedPaths[0] != "external/orphan-skill" {
+		t.Fatalf("Doctor() should report unindexed path, got: %+v", rep)
+	}
+}
+
+func TestLinkAndUninstall(t *testing.T) {
+	h := newTestHive(t, &fakeRunner{})
+	if _, err := h.CreateCustom(NewCustomConfig{Name: "alpha"}); err != nil {
+		t.Fatal(err)
+	}
+
+	target := filepath.Join(t.TempDir(), "agent-skills")
+	actions, err := h.Link(LinkConfig{Targets: []string{target}})
+	if err != nil {
+		t.Fatalf("Link() error: %v", err)
+	}
+	if len(actions) != 1 || actions[0].Action != "linked" {
+		t.Fatalf("Link() actions = %+v", actions)
+	}
+
+	linkDst := filepath.Join(target, "alpha")
+	gotTarget, err := os.Readlink(linkDst)
+	if err != nil {
+		t.Fatalf("Readlink(%s) error: %v", linkDst, err)
+	}
+	wantTarget := filepath.Join(h.RepoRoot(), "custom", "alpha")
+	if gotTarget != wantTarget {
+		t.Fatalf("symlink target = %q, want %q", gotTarget, wantTarget)
+	}
+
+	// Re-link should report unchanged.
+	actions, err = h.Link(LinkConfig{Targets: []string{target}})
+	if err != nil {
+		t.Fatalf("Link() repeat error: %v", err)
+	}
+	if len(actions) != 1 || actions[0].Action != "unchanged" {
+		t.Fatalf("Link() repeat actions = %+v", actions)
+	}
+
+	// Uninstall removes the link owned by skill-hive.
+	actions, err = h.Link(LinkConfig{Targets: []string{target}, Uninstall: true})
+	if err != nil {
+		t.Fatalf("Link(Uninstall) error: %v", err)
+	}
+	if len(actions) != 1 || actions[0].Action != "removed" {
+		t.Fatalf("Link(Uninstall) actions = %+v", actions)
+	}
+	if _, err := os.Lstat(linkDst); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected symlink removed, got err=%v", err)
+	}
+}
+
+func TestSyncRemote(t *testing.T) {
+	runner := &fakeRunner{
+		fn: func(_ context.Context, _ string, name string, args ...string) (string, error) {
+			if name == "git" && len(args) >= 2 && args[0] == "remote" && args[1] == "get-url" {
+				return "", errors.New("not found")
+			}
+			if name == "git" && len(args) >= 1 && args[0] == "status" {
+				return "?? skills.manifest.json\n", nil
+			}
+			return "", nil
+		},
+	}
+	h := newTestHive(t, runner)
+
+	res, err := h.SyncRemote(context.Background(), GitSyncConfig{Push: true})
+	if err != nil {
+		t.Fatalf("SyncRemote() error: %v", err)
+	}
+	if !res.Committed || !res.Pushed || res.RemoteURL != DefaultRemoteURL {
+		t.Fatalf("SyncRemote() = %+v", res)
+	}
+
+	var cmds []string
+	for _, call := range runner.calls {
+		cmds = append(cmds, strings.Join(call[1:], " "))
+	}
+	joined := strings.Join(cmds, "\n")
+	for _, expect := range []string{
+		"git remote add origin " + DefaultRemoteURL,
+		"git add -A",
+		"git commit -m",
+		"git push -u origin main",
+	} {
+		if !strings.Contains(joined, expect) {
+			t.Fatalf("expected git call %q in:\n%s", expect, joined)
+		}
+	}
+}
+
+func TestResolveRepoTargetFromGuidePage(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<a href="https://github.com/Leonxlnx/taste-skill">GitHub</a>`))
+	}))
+	defer srv.Close()
+
+	h := newTestHive(t, &fakeRunner{})
+	owner, repo, repoURL, branch, err := h.resolveRepoTarget(context.Background(), ImportConfig{
+		InputURL:   srv.URL + "/guide",
+		HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatalf("resolveRepoTarget() error: %v", err)
+	}
+	if owner != "Leonxlnx" || repo != "taste-skill" || repoURL != "https://github.com/Leonxlnx/taste-skill" || branch != "main" {
+		t.Fatalf("unexpected target: %s/%s (%s @ %s)", owner, repo, repoURL, branch)
+	}
+}
+
+func TestSaveManifestDeterministicSort(t *testing.T) {
+	h := newTestHive(t, &fakeRunner{})
+	err := h.SaveManifest(Manifest{
+		SchemaVersion: 1,
+		Skills: []Skill{
+			{Name: "z-ext", Kind: KindExternal, Path: "external/z-ext"},
+			{Name: "b-custom", Kind: KindCustom, Path: "custom/b-custom"},
+			{Name: "a-ext", Kind: KindExternal, Path: "external/a-ext"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(h.ManifestPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	idxCustom := bytes.Index(raw, []byte("b-custom"))
+	idxA := bytes.Index(raw, []byte("a-ext"))
+	idxZ := bytes.Index(raw, []byte("z-ext"))
+	if !(idxCustom < idxA && idxA < idxZ) {
+		t.Fatalf("manifest order not deterministic:\n%s", string(raw))
+	}
+}

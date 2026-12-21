@@ -1,0 +1,6 @@
+.DS_Store
+.taste-skill/
+.tmp-import/
+bin/
+node_modules/
+*.log
