@@ -63,9 +63,11 @@ type Skill struct {
 	Name    string  `json:"name"`
 	Kind    string  `json:"kind"`
 	Path    string  `json:"path"`
+	Group   string  `json:"group,omitempty"`
 	Version string  `json:"version,omitempty"`
 	Source  *Source `json:"source,omitempty"`
 	License string  `json:"license,omitempty"`
+	Note    string  `json:"note,omitempty"`
 }
 
 // Source captures upstream provenance for an external skill.

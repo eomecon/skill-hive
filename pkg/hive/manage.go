@@ -13,8 +13,14 @@ import (
 type SkillReport struct {
 	Skill       Skill
 	OnDisk      bool
+	Optional    bool
 	Frontmatter Frontmatter
 	Warnings    []string
+}
+
+// DoctorConfig configures repository health checks.
+type DoctorConfig struct {
+	VerifyDisk bool
 }
 
 // DoctorReport summarizes repository health checks.
@@ -25,23 +31,31 @@ type DoctorReport struct {
 	HasErrors       bool
 }
 
-// List returns skills from the manifest, optionally filtered by kind ("external" or "custom").
-func (h *Hive) List(kind string) ([]Skill, error) {
+// List returns skills from the manifest, optionally filtered by kind ("external" or "custom") and group.
+func (h *Hive) List(kind string, group ...string) ([]Skill, error) {
 	if kind != "" && kind != KindExternal && kind != KindCustom {
 		return nil, fmt.Errorf("%w: unknown kind %q", ErrInvalidConfig, kind)
+	}
+	groupFilter := ""
+	if len(group) > 0 {
+		groupFilter = strings.TrimSpace(group[0])
 	}
 	m, err := h.LoadManifest()
 	if err != nil {
 		return nil, err
 	}
-	if kind == "" {
+	if kind == "" && groupFilter == "" {
 		return m.Skills, nil
 	}
 	filtered := make([]Skill, 0, len(m.Skills))
 	for _, s := range m.Skills {
-		if s.Kind == kind {
-			filtered = append(filtered, s)
+		if kind != "" && s.Kind != kind {
+			continue
 		}
+		if groupFilter != "" && s.Group != groupFilter {
+			continue
+		}
+		filtered = append(filtered, s)
 	}
 	return filtered, nil
 }
@@ -52,6 +66,7 @@ type NewCustomConfig struct {
 	Description string
 	Version     string
 	License     string
+	Group       string
 }
 
 // CreateCustom scaffolds custom/<name>/SKILL.md and registers it in skills.manifest.json.
@@ -99,6 +114,7 @@ func (h *Hive) CreateCustom(cfg NewCustomConfig) (Skill, error) {
 		Name:    name,
 		Kind:    KindCustom,
 		Path:    relPath,
+		Group:   strings.TrimSpace(cfg.Group),
 		Version: version,
 		License: strings.TrimSpace(cfg.License),
 	}
@@ -110,7 +126,12 @@ func (h *Hive) CreateCustom(cfg NewCustomConfig) (Skill, error) {
 }
 
 // Doctor validates manifest entries, SKILL.md frontmatter, and unindexed directories on disk.
-func (h *Hive) Doctor() (DoctorReport, error) {
+// By default, missing external cache directories (under external/) are treated as uninstalled optional entries.
+func (h *Hive) Doctor(opts ...DoctorConfig) (DoctorReport, error) {
+	var cfg DoctorConfig
+	if len(opts) > 0 {
+		cfg = opts[0]
+	}
 	report := DoctorReport{}
 	if _, err := os.Stat(h.ManifestPath()); err == nil {
 		report.ManifestPresent = true
@@ -135,11 +156,22 @@ func (h *Hive) Doctor() (DoctorReport, error) {
 		cleanRel := filepath.ToSlash(filepath.Clean(s.Path))
 		indexedPaths[cleanRel] = struct{}{}
 
+		if s.Kind == KindExternal && (s.Source == nil || s.Source.RepoURL == "" || s.Source.RepoPath == "") {
+			sr.Warnings = append(sr.Warnings, "external skill missing source.repoUrl or source.repoPath")
+			report.HasErrors = true
+		}
+
 		absDir := filepath.Join(h.cfg.RepoRoot, filepath.FromSlash(cleanRel))
 		skillMDPath := filepath.Join(absDir, "SKILL.md")
 		data, err := os.ReadFile(skillMDPath)
 		if err != nil {
 			if errors.Is(err, os.ErrNotExist) {
+				if s.Kind == KindExternal && !cfg.VerifyDisk {
+					sr.Optional = true
+					sr.Warnings = append(sr.Warnings, "not installed (external cache)")
+					report.Skills = append(report.Skills, sr)
+					continue
+				}
 				sr.Warnings = append(sr.Warnings, "missing SKILL.md on disk")
 			} else {
 				sr.Warnings = append(sr.Warnings, fmt.Sprintf("read SKILL.md: %v", err))
@@ -163,11 +195,6 @@ func (h *Hive) Doctor() (DoctorReport, error) {
 			if fm.Description == "" {
 				sr.Warnings = append(sr.Warnings, "frontmatter description is empty")
 			}
-		}
-
-		if s.Kind == KindExternal && (s.Source == nil || s.Source.RepoURL == "" || s.Source.RepoPath == "") {
-			sr.Warnings = append(sr.Warnings, "external skill missing source.repoUrl or source.repoPath")
-			report.HasErrors = true
 		}
 
 		report.Skills = append(report.Skills, sr)
@@ -194,6 +221,14 @@ func (h *Hive) Doctor() (DoctorReport, error) {
 	}
 
 	return report, nil
+}
+
+// IsInstalled reports whether the skill directory contains a SKILL.md on disk.
+func (h *Hive) IsInstalled(s Skill) bool {
+	cleanRel := filepath.ToSlash(filepath.Clean(s.Path))
+	absDir := filepath.Join(h.cfg.RepoRoot, filepath.FromSlash(cleanRel))
+	_, err := os.Stat(filepath.Join(absDir, "SKILL.md"))
+	return err == nil
 }
 
 // LinkConfig configures symlinking skills from skill-hive into agent skill directories.
@@ -223,24 +258,27 @@ func (h *Hive) Link(cfg LinkConfig) ([]LinkAction, error) {
 	}
 
 	wanted := make(map[string]struct{}, len(cfg.Names))
+	missing := make(map[string]struct{}, len(cfg.Names))
 	for _, n := range cfg.Names {
 		wanted[n] = struct{}{}
+		missing[n] = struct{}{}
 	}
+	hasNameFilter := len(wanted) > 0
 
 	var selected []Skill
 	for _, s := range m.Skills {
-		if len(wanted) == 0 {
+		if !hasNameFilter {
 			selected = append(selected, s)
 			continue
 		}
 		if _, ok := wanted[s.Name]; ok {
 			selected = append(selected, s)
-			delete(wanted, s.Name)
+			delete(missing, s.Name)
 		}
 	}
-	if len(wanted) > 0 {
-		for missing := range wanted {
-			return nil, fmt.Errorf("%w: %s", ErrSkillNotFound, missing)
+	if len(missing) > 0 {
+		for mName := range missing {
+			return nil, fmt.Errorf("%w: %s", ErrSkillNotFound, mName)
 		}
 	}
 
@@ -285,7 +323,7 @@ func (h *Hive) Link(cfg LinkConfig) ([]LinkAction, error) {
 			}
 
 			if _, err := os.Stat(filepath.Join(src, "SKILL.md")); err != nil {
-				return nil, fmt.Errorf("%w: %s missing SKILL.md", ErrInvalidSkill, src)
+				return nil, fmt.Errorf("%w: %s missing SKILL.md (run 'skill-hive install %s' first)", ErrInvalidSkill, src, s.Name)
 			}
 
 			if info, err := os.Lstat(dst); err == nil {
@@ -323,6 +361,72 @@ func (h *Hive) Link(cfg LinkConfig) ([]LinkAction, error) {
 	}
 
 	return actions, nil
+}
+
+// CleanConfig configures removing cached external skill directories from disk.
+type CleanConfig struct {
+	Names []string
+	Group string
+	All   bool
+}
+
+// Clean removes downloaded external skill directories under external/ without modifying skills.manifest.json.
+func (h *Hive) Clean(cfg CleanConfig) ([]string, error) {
+	m, err := h.LoadManifest()
+	if err != nil {
+		return nil, err
+	}
+
+	if len(cfg.Names) == 0 && strings.TrimSpace(cfg.Group) == "" && !cfg.All {
+		return nil, fmt.Errorf("%w: specify skill names, --group, or --all", ErrInvalidConfig)
+	}
+
+	wanted := make(map[string]struct{}, len(cfg.Names))
+	missing := make(map[string]struct{}, len(cfg.Names))
+	for _, n := range cfg.Names {
+		wanted[n] = struct{}{}
+		missing[n] = struct{}{}
+	}
+	hasNameFilter := len(wanted) > 0
+	groupFilter := strings.TrimSpace(cfg.Group)
+
+	var removed []string
+	for _, s := range m.Skills {
+		if s.Kind != KindExternal {
+			if _, ok := wanted[s.Name]; ok {
+				return removed, fmt.Errorf("%w: cannot clean custom skill %s", ErrInvalidConfig, s.Name)
+			}
+			continue
+		}
+		match := cfg.All
+		if groupFilter != "" && s.Group == groupFilter {
+			match = true
+		}
+		if hasNameFilter {
+			if _, ok := wanted[s.Name]; ok {
+				match = true
+				delete(missing, s.Name)
+			} else if groupFilter == "" && !cfg.All {
+				match = false
+			}
+		}
+		if !match {
+			continue
+		}
+		absDir := filepath.Join(h.cfg.RepoRoot, filepath.FromSlash(filepath.Clean(s.Path)))
+		if _, err := os.Stat(absDir); err == nil {
+			if err := os.RemoveAll(absDir); err != nil {
+				return removed, fmt.Errorf("remove %s: %w", absDir, err)
+			}
+			removed = append(removed, s.Name)
+		}
+	}
+	if len(missing) > 0 {
+		for mName := range missing {
+			return removed, fmt.Errorf("%w: %s", ErrSkillNotFound, mName)
+		}
+	}
+	return removed, nil
 }
 
 // GitSyncConfig configures committing and pushing changes to the remote repository.

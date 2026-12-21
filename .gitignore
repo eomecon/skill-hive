@@ -1,6 +1,8 @@
 .DS_Store
 .taste-skill/
 .tmp-import/
+.tmp-upstream/
 bin/
+external/
 node_modules/
 *.log

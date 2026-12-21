@@ -12,6 +12,35 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
+      "license": "MIT",
+      "group": "workflow"
+    },
+    {
+      "name": "agent-browser",
+      "kind": "external",
+      "path": "external/agent-browser",
+      "group": "ui",
+      "source": {
+        "repoUrl": "https://github.com/vercel-labs/agent-browser",
+        "repoPath": "skills/agent-browser",
+        "branch": "main",
+        "commit": "04a1760c08d130cb8d2da1073d1f9cb5a7b6503d",
+        "importedAt": "2026-12-21"
+      },
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "ask-matt",
+      "kind": "external",
+      "path": "external/ask-matt",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/ask-matt",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
       "license": "MIT"
     },
     {
@@ -25,7 +54,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-colors",
@@ -38,7 +68,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-interface",
@@ -51,7 +82,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-layout",
@@ -64,7 +96,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-motion",
@@ -77,7 +110,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-typography",
@@ -90,7 +124,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-ui",
@@ -103,7 +138,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "better-writing",
@@ -116,7 +152,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "ui"
     },
     {
       "name": "break",
@@ -129,7 +166,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "workflow"
     },
     {
       "name": "build-design",
@@ -140,6 +178,64 @@
         "repoPath": "skills/build-design",
         "branch": "main",
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "code-review",
+      "kind": "external",
+      "path": "external/code-review",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/code-review",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT",
+      "note": "same-name conflict with local ~/.agents/skills/code-review; inspect before linking"
+    },
+    {
+      "name": "codebase-design",
+      "kind": "external",
+      "path": "external/codebase-design",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/codebase-design",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "context7-cli",
+      "kind": "external",
+      "path": "external/context7-cli",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/upstash/context7",
+        "repoPath": "skills/context7-cli",
+        "branch": "master",
+        "commit": "c06841ef69327d3007203e249266ce7597d96f79",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "context7-mcp",
+      "kind": "external",
+      "path": "external/context7-mcp",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/upstash/context7",
+        "repoPath": "skills/context7-mcp",
+        "branch": "master",
+        "commit": "c06841ef69327d3007203e249266ce7597d96f79",
         "importedAt": "2026-12-21"
       },
       "license": "MIT"
@@ -157,6 +253,49 @@
         "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
         "importedAt": "2026-12-21"
       },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "kind": "external",
+      "path": "external/diagnosing-bugs",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/diagnosing-bugs",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "diagnosing-superpowers",
+      "kind": "external",
+      "path": "external/diagnosing-superpowers",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/obra/superpowers",
+        "repoPath": "skills/diagnosing-superpowers",
+        "branch": "main",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "domain-modeling",
+      "kind": "external",
+      "path": "external/domain-modeling",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/domain-modeling",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
       "license": "MIT"
     },
     {
@@ -170,6 +309,156 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "find-docs",
+      "kind": "external",
+      "path": "external/find-docs",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/upstash/context7",
+        "repoPath": "skills/find-docs",
+        "branch": "master",
+        "commit": "c06841ef69327d3007203e249266ce7597d96f79",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "golang-benchmark",
+      "kind": "external",
+      "path": "external/golang-benchmark",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-benchmark",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-cli",
+      "kind": "external",
+      "path": "external/golang-cli",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-cli",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.0",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-code-style",
+      "kind": "external",
+      "path": "external/golang-code-style",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-code-style",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.0",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-concurrency",
+      "kind": "external",
+      "path": "external/golang-concurrency",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-concurrency",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-context",
+      "kind": "external",
+      "path": "external/golang-context",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-context",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-continuous-integration",
+      "kind": "external",
+      "path": "external/golang-continuous-integration",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-continuous-integration",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.4.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-data-structures",
+      "kind": "external",
+      "path": "external/golang-data-structures",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-data-structures",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-database",
+      "kind": "external",
+      "path": "external/golang-database",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-database",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-dependency-injection",
+      "kind": "external",
+      "path": "external/golang-dependency-injection",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-dependency-injection",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.1",
       "license": "MIT"
     },
     {
@@ -184,6 +473,97 @@
         "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
         "importedAt": "2026-12-21"
       },
+      "license": "MIT",
+      "group": "go"
+    },
+    {
+      "name": "golang-design-patterns",
+      "kind": "external",
+      "path": "external/golang-design-patterns",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-design-patterns",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-documentation",
+      "kind": "external",
+      "path": "external/golang-documentation",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-documentation",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-error-handling",
+      "kind": "external",
+      "path": "external/golang-error-handling",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-error-handling",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-gopls",
+      "kind": "external",
+      "path": "external/golang-gopls",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-gopls",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.1.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-how-to",
+      "kind": "external",
+      "path": "external/golang-how-to",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-how-to",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.4.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-lint",
+      "kind": "external",
+      "path": "external/golang-lint",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-lint",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.4.1",
       "license": "MIT"
     },
     {
@@ -196,6 +576,317 @@
         "repoPath": "skills/golang-modernize",
         "branch": "main",
         "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT",
+      "group": "go"
+    },
+    {
+      "name": "golang-naming",
+      "kind": "external",
+      "path": "external/golang-naming",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-naming",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-observability",
+      "kind": "external",
+      "path": "external/golang-observability",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-observability",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-performance",
+      "kind": "external",
+      "path": "external/golang-performance",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-performance",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-pkg-go-dev",
+      "kind": "external",
+      "path": "external/golang-pkg-go-dev",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-pkg-go-dev",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.4.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-popular-libraries",
+      "kind": "external",
+      "path": "external/golang-popular-libraries",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-popular-libraries",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-project-layout",
+      "kind": "external",
+      "path": "external/golang-project-layout",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-project-layout",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.4.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-refactoring",
+      "kind": "external",
+      "path": "external/golang-refactoring",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-refactoring",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.1.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-safety",
+      "kind": "external",
+      "path": "external/golang-safety",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-safety",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-security",
+      "kind": "external",
+      "path": "external/golang-security",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-security",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.2",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-stay-updated",
+      "kind": "external",
+      "path": "external/golang-stay-updated",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-stay-updated",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-structs-interfaces",
+      "kind": "external",
+      "path": "external/golang-structs-interfaces",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-structs-interfaces",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.2.1",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-testing",
+      "kind": "external",
+      "path": "external/golang-testing",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-testing",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.4.0",
+      "license": "MIT"
+    },
+    {
+      "name": "golang-troubleshooting",
+      "kind": "external",
+      "path": "external/golang-troubleshooting",
+      "group": "go",
+      "source": {
+        "repoUrl": "https://github.com/samber/cc-skills-golang",
+        "repoPath": "skills/golang-troubleshooting",
+        "branch": "main",
+        "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.3.1",
+      "license": "MIT"
+    },
+    {
+      "name": "grill-me",
+      "kind": "external",
+      "path": "external/grill-me",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/productivity/grill-me",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "grill-with-docs",
+      "kind": "external",
+      "path": "external/grill-with-docs",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/grill-with-docs",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT",
+      "note": "same-name conflict with local custom/other grill-with-docs; inspect before linking"
+    },
+    {
+      "name": "grilling",
+      "kind": "external",
+      "path": "external/grilling",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/productivity/grilling",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "handoff",
+      "kind": "external",
+      "path": "external/handoff",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/productivity/handoff",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "impeccable",
+      "kind": "external",
+      "path": "external/impeccable",
+      "group": "ui",
+      "source": {
+        "repoUrl": "https://github.com/pbakaus/impeccable",
+        "repoPath": ".dsh/skills/impeccable",
+        "branch": "main",
+        "commit": "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f",
+        "importedAt": "2026-12-21"
+      },
+      "version": "4.13.16",
+      "license": "Apache-2.0",
+      "note": "DSH distribution build; supersedes Leonxlnx/taste-skill only after explicit switch"
+    },
+    {
+      "name": "implement",
+      "kind": "external",
+      "path": "external/implement",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/implement",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "implement-spec",
+      "kind": "external",
+      "path": "external/implement-spec",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/implement-spec",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "kind": "external",
+      "path": "external/improve-codebase-architecture",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/improve-codebase-architecture",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
         "importedAt": "2026-12-21"
       },
       "license": "MIT"
@@ -211,7 +902,91 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "mcp-builder",
+      "kind": "external",
+      "path": "external/mcp-builder",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/anthropics/skills",
+        "repoPath": "skills/mcp-builder",
+        "branch": "main",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "importedAt": "2026-12-21"
+      },
+      "license": "Complete terms in LICENSE.txt"
+    },
+    {
+      "name": "pr",
+      "kind": "external",
+      "path": "external/pr",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/pr",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
       "license": "MIT"
+    },
+    {
+      "name": "prototype",
+      "kind": "external",
+      "path": "external/prototype",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/prototype",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "research",
+      "kind": "external",
+      "path": "external/research",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/research",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "retro",
+      "kind": "external",
+      "path": "external/retro",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/retro",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "skill-creator",
+      "kind": "external",
+      "path": "external/skill-creator",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/anthropics/skills",
+        "repoPath": "skills/skill-creator",
+        "branch": "main",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "importedAt": "2026-12-21"
+      }
     },
     {
       "name": "state-machine",
@@ -224,7 +999,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "workflow"
     },
     {
       "name": "taste-copywriting",
@@ -237,6 +1013,63 @@
         "repoPath": "skills/taste-copywriting",
         "branch": "main",
         "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "tdd",
+      "kind": "external",
+      "path": "external/tdd",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/tdd",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "to-spec",
+      "kind": "external",
+      "path": "external/to-spec",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/to-spec",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "to-tickets",
+      "kind": "external",
+      "path": "external/to-tickets",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/to-tickets",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "triage",
+      "kind": "external",
+      "path": "external/triage",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/triage",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
         "importedAt": "2026-12-21"
       },
       "license": "MIT"
@@ -252,7 +1085,8 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
-      "license": "MIT"
+      "license": "MIT",
+      "group": "workflow"
     },
     {
       "name": "variant",
@@ -265,6 +1099,37 @@
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
         "importedAt": "2026-12-21"
       },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "kind": "external",
+      "path": "external/vercel-composition-patterns",
+      "group": "ui",
+      "source": {
+        "repoUrl": "https://github.com/vercel-labs/agent-skills",
+        "repoPath": "skills/composition-patterns",
+        "branch": "main",
+        "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.0.0",
+      "license": "MIT"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "kind": "external",
+      "path": "external/vercel-react-best-practices",
+      "group": "ui",
+      "source": {
+        "repoUrl": "https://github.com/vercel-labs/agent-skills",
+        "repoPath": "skills/react-best-practices",
+        "branch": "main",
+        "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.0.0",
       "license": "MIT"
     },
     {
@@ -276,6 +1141,91 @@
         "repoPath": "skills/viewport-audit",
         "branch": "main",
         "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT",
+      "group": "ui"
+    },
+    {
+      "name": "wayfinder",
+      "kind": "external",
+      "path": "external/wayfinder",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/engineering/wayfinder",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "web-design-guidelines",
+      "kind": "external",
+      "path": "external/web-design-guidelines",
+      "group": "ui",
+      "source": {
+        "repoUrl": "https://github.com/vercel-labs/agent-skills",
+        "repoPath": "skills/web-design-guidelines",
+        "branch": "main",
+        "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+        "importedAt": "2026-12-21"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "name": "webapp-testing",
+      "kind": "external",
+      "path": "external/webapp-testing",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/anthropics/skills",
+        "repoPath": "skills/webapp-testing",
+        "branch": "main",
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "importedAt": "2026-12-21"
+      },
+      "license": "Complete terms in LICENSE.txt"
+    },
+    {
+      "name": "writing-for-agents",
+      "kind": "external",
+      "path": "external/writing-for-agents",
+      "group": "workflow",
+      "source": {
+        "repoUrl": "https://github.com/mattpocock/skills",
+        "repoPath": "skills/productivity/writing-for-agents",
+        "branch": "main",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "writing-plans",
+      "kind": "external",
+      "path": "external/writing-plans",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/obra/superpowers",
+        "repoPath": "skills/writing-plans",
+        "branch": "main",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "importedAt": "2026-12-21"
+      },
+      "license": "MIT"
+    },
+    {
+      "name": "writing-skills",
+      "kind": "external",
+      "path": "external/writing-skills",
+      "group": "docs-meta",
+      "source": {
+        "repoUrl": "https://github.com/obra/superpowers",
+        "repoPath": "skills/writing-skills",
+        "branch": "main",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
         "importedAt": "2026-12-21"
       },
       "license": "MIT"

@@ -1,77 +1,103 @@
 # Skill Hive
 
-个人技能包库，用于集中沉淀与版本管理常用技能：
+轻量级个人技能包仓库：通过 `skills.manifest.json` 集中登记、分组与版本锁定常用外部技能及自建技能，避免将大量上游技能正文直接塞入 Git 仓库。
 
-- `external/`：从外部仓库或社区导入的技能包（保留上游结构与许可证）
-- `custom/`：自行编写或定制维护的技能包
+- **`skills.manifest.json`**：唯一真相源（SSOT），记录技能名、分组（`group`）、版本、上游仓库与锁定 commit
+- **`external/`**（默认 `.gitignore` 忽略，按需缓存）：本地按需从上游拉取的外部技能目录
+- **`custom/`**（Git 追踪）：自行编写或定制维护的技能包
 
 ## 目录结构
 
 ```text
 skill-hive/
 ├── README.md
-├── go.mod
+├── skills.manifest.json     # 技能清单（85 个外部技能元信息、分组与锁定 commit）
 ├── cmd/skill-hive/          # CLI 入口
-├── pkg/hive/                # 技能管理核心包
-├── skills.manifest.json     # 技能清单（来源、版本、上游 commit 等元信息）
-├── external/                # 外部导入技能
-│   ├── design-taste-frontend/
-│   └── taste-copywriting/
-└── custom/                  # 自建技能
+├── pkg/hive/                # 技能登记、按需安装、清理、校验与软链核心包
+├── external/                # 本地缓存目录（不入库，按需 install / clean）
+└── custom/                  # 自建技能（Git 追踪）
 ```
 
-## CLI 维护工具 (`skill-hive`)
+## 快速开始
+
+### 构建 CLI
 
 ```bash
 go build -o bin/skill-hive ./cmd/skill-hive
+```
+
+### 常用命令
+
+```bash
+# 1. 查看清单中的全部技能或按分组筛选
 ./bin/skill-hive list
+./bin/skill-hive list --group go
+
+# 2. 仅登记上游技能元信息到 manifest（不在本地保留 external/ 文件）
+./bin/skill-hive register https://github.com/owner/repo --group workflow
+
+# 3. 按需拉取外部技能到本地 external/ 缓存
+./bin/skill-hive install golang-concurrency
+./bin/skill-hive install --group docs-meta
+./bin/skill-hive install --all
+
+# 4. 软链挂载到 Agent 技能目录（若本地缓存缺失会自动按需 install）
+./bin/skill-hive link --agents golang-concurrency
+./bin/skill-hive link --agents --group ui
+
+# 5. 清理本地 external/ 缓存（不删除 manifest 记录）
+./bin/skill-hive clean golang-concurrency
+./bin/skill-hive clean --all
+
+# 6. 校验清单与本地目录健康状态
 ./bin/skill-hive doctor
-./bin/skill-hive import https://www.tasteskill.dev/guide
-./bin/skill-hive update
-./bin/skill-hive new my-skill --desc "My custom skill"
-./bin/skill-hive link --agents
+./bin/skill-hive doctor --verify-disk   # 同时校验已缓存到磁盘的 SKILL.md
+
+# 7. 新建自建技能 & 同步提交
+./bin/skill-hive new my-skill --desc "My custom skill" --group workflow
 ./bin/skill-hive sync --push
 ```
 
 默认远端仓库：`git@github.com:eomecon/skill-hive.git`。
 
-## 已收录技能
+## 已登记技能清单（共 85 个外部技能）
 
-### 外部技能 (`external/`)
+所有外部技能均已锁定上游仓库、子路径与 commit SHA，本地不强制保存文件，需要时通过 `skill-hive install` 或 `skill-hive link` 按需获取。
 
-| 技能名 | 路径 | 版本 / 来源 | 说明 |
-| --- | --- | --- | --- |
-| `afk` | [external/afk](external/afk/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 界面开发与交互实验技能（来自 `jakubkrehel/skills`） |
-| `better-accessibility` | [external/better-accessibility](external/better-accessibility/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | WCAG 2.2 键盘、焦点、ARIA 与无障碍审查与修复 |
-| `better-colors` | [external/better-colors](external/better-colors/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 色彩体系、语义 Token、格式转换与对比度校验 |
-| `better-interface` | [external/better-interface](external/better-interface/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 聚合 `better-*` 维度的一体化界面审查 |
-| `better-layout` | [external/better-layout](external/better-layout/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 分组、对齐、阅读顺序、响应式布局与多语言适配 |
-| `better-motion` | [external/better-motion](external/better-motion/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 动效、过渡、拖拽与布局动画规范与性能优化 |
-| `better-typography` | [external/better-typography](external/better-typography/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 字阶、行距、字体特性、断行与排版细节 |
-| `better-ui` | [external/better-ui](external/better-ui/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 表面质感、圆角、阴影、图标状态与交互打磨 |
-| `better-writing` | [external/better-writing](external/better-writing/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 界面文案、错误提示与空状态撰写/审查 |
-| `break` | [external/break](external/break/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 常见边界与破坏性交互场景排查 |
-| `build-design` | [external/build-design](external/build-design/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 按 Figma 或设计稿基于现有组件与 Token 还原 UI |
-| `design-taste-frontend` | [external/design-taste-frontend](external/design-taste-frontend/SKILL.md) | `2.6.0` · [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) ([Guide](https://www.tasteskill.dev/guide)) | 网站、落地页、产品页、作品集与仪表盘的端到端设计与浏览器自检技能 |
-| `explain-interface` | [external/explain-interface](external/explain-interface/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 拆解并解释现有界面结构、状态与交互效果 |
-| `golang-dependency-management` | [external/golang-dependency-management](external/golang-dependency-management/SKILL.md) | `1.3.1` · [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | Go 依赖管理、MVS、replace/exclude/retract、govulncheck 与 workspace 规范 |
-| `golang-modernize` | [external/golang-modernize](external/golang-modernize/SKILL.md) | `1.5.1` · [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) | Go 新版本语法、标准库升级、测试与工具链现代化指南 |
-| `interface-review` | [external/interface-review](external/interface-review/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 面向界面实现与变更的系统化界面审查 |
-| `state-machine` | [external/state-machine](external/state-machine/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | UI 状态机设计与状态切换梳理 |
-| `taste-copywriting` | [external/taste-copywriting](external/taste-copywriting/SKILL.md) | `2.6.0` · [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 网站与界面文案撰写/改写技能，可独立使用 |
-| `upskill` | [external/upskill](external/upskill/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 技能编写、来源整理与优化辅助 |
-| `variant` | [external/variant](external/variant/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 组件与界面多变体探索和对比选择 |
-| `viewport-audit` | [external/viewport-audit](external/viewport-audit/SKILL.md) | `main@2c72762` · [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 多视口浏览器测量、溢出与响应式回归审计 |
+### 1. `go`（30 个 · [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang)）
+
+覆盖 Go 工程全生命周期规范与排障：
+`golang-benchmark`、`golang-cli`、`golang-code-style`、`golang-concurrency`、`golang-context`、`golang-continuous-integration`、`golang-data-structures`、`golang-database`、`golang-dependency-injection`、`golang-dependency-management`、`golang-design-patterns`、`golang-documentation`、`golang-error-handling`、`golang-gopls`、`golang-how-to`、`golang-lint`、`golang-modernize`、`golang-naming`、`golang-observability`、`golang-performance`、`golang-pkg-go-dev`、`golang-popular-libraries`、`golang-project-layout`、`golang-refactoring`、`golang-safety`、`golang-security`、`golang-stay-updated`、`golang-structs-interfaces`、`golang-testing`、`golang-troubleshooting`
+
+### 2. `workflow`（26 个）
+
+| 来源仓库 | 数量 | 技能列表 |
+| --- | --- | --- |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | 22 | `ask-matt`、`code-review`、`codebase-design`、`diagnosing-bugs`、`domain-modeling`、`grill-me`、`grill-with-docs`、`grilling`、`handoff`、`implement`、`implement-spec`、`improve-codebase-architecture`、`pr`、`prototype`、`research`、`retro`、`tdd`、`to-spec`、`to-tickets`、`triage`、`wayfinder`、`writing-for-agents` |
+| [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 4 | `afk`、`break`、`state-machine`、`upskill` |
+
+### 3. `ui`（20 个）
+
+| 来源仓库 | 数量 | 技能列表 |
+| --- | --- | --- |
+| [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 13 | `better-accessibility`、`better-colors`、`better-interface`、`better-layout`、`better-motion`、`better-typography`、`better-ui`、`better-writing`、`build-design`、`explain-interface`、`interface-review`、`variant`、`viewport-audit` |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | 3 | `vercel-composition-patterns`、`vercel-react-best-practices`、`web-design-guidelines` |
+| [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | 2 | `design-taste-frontend`、`taste-copywriting` |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | 1 | `impeccable` |
+| [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | 1 | `agent-browser` |
+
+### 4. `docs-meta`（9 个）
+
+| 来源仓库 | 数量 | 技能列表 |
+| --- | --- | --- |
+| [upstash/context7](https://github.com/upstash/context7) | 3 | `context7-cli`、`context7-mcp`、`find-docs` |
+| [anthropics/skills](https://github.com/anthropics/skills) | 3 | `mcp-builder`、`skill-creator`、`webapp-testing` |
+| [obra/superpowers](https://github.com/obra/superpowers) | 3 | `diagnosing-superpowers`、`writing-plans`、`writing-skills` |
 
 ### 自建技能 (`custom/`)
 
-暂无，后续自建技能可放入 `custom/<skill-name>/` 并同步更新 `skills.manifest.json`。
+暂无，后续自建技能可放入 `custom/<skill-name>/`（或运行 `./bin/skill-hive new <name>`），并同步更新 `skills.manifest.json`。
 
-## 本地挂载示例
+## DSH 插件与生态备忘
 
-可将需要的技能软链接到 Agent 技能目录（例如 `~/.agents/skills/` 或 `~/.claude/skills/`）：
-
-```bash
-ln -s "$(pwd)/external/design-taste-frontend" ~/.agents/skills/design-taste-frontend
-ln -s "$(pwd)/external/taste-copywriting" ~/.agents/skills/taste-copywriting
-```
+本仓库面向多 Agent 技能复用；若使用 DeepSeek Harness (DSH)，内置推荐的官方扩展包（`session-search` / `timeline` / `forge`）可在 Plugins 页面启用，社区插件建议先审阅源码与 `engines.dsh` 兼容性后再按需安装。

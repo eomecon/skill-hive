@@ -23,7 +23,10 @@ type ImportConfig struct {
 	RepoPath   string
 	Branch     string
 	Names      []string
+	Group      string
 	GuideURL   string
+	Commit     string
+	Register   bool
 	HTTPClient *http.Client
 }
 
@@ -42,9 +45,11 @@ func (h *Hive) Import(ctx context.Context, cfg ImportConfig) (ImportResult, erro
 		return ImportResult{}, err
 	}
 
-	commit, err := fetchLatestCommit(ctx, cfg.HTTPClient, owner, repo, branch)
-	if err != nil {
-		commit = ""
+	commit := strings.TrimSpace(cfg.Commit)
+	if commit == "" {
+		if latest, fetchErr := fetchLatestCommit(ctx, cfg.HTTPClient, owner, repo, branch); fetchErr == nil {
+			commit = latest
+		}
 	}
 
 	tmpDir, err := os.MkdirTemp("", "skill-hive-import-*")
@@ -54,7 +59,11 @@ func (h *Hive) Import(ctx context.Context, cfg ImportConfig) (ImportResult, erro
 	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	tarPath := filepath.Join(tmpDir, "repo.tar.gz")
-	tarURL := fmt.Sprintf("https://codeload.github.com/%s/%s/tar.gz/refs/heads/%s", owner, repo, url.PathEscape(branch))
+	tarRef := "refs/heads/" + url.PathEscape(branch)
+	if commit != "" {
+		tarRef = url.PathEscape(commit)
+	}
+	tarURL := fmt.Sprintf("https://codeload.github.com/%s/%s/tar.gz/%s", owner, repo, tarRef)
 	if err := downloadFile(ctx, cfg.HTTPClient, tarURL, tarPath); err != nil {
 		return ImportResult{}, fmt.Errorf("download tarball: %w", err)
 	}
@@ -122,19 +131,21 @@ func (h *Hive) Import(ctx context.Context, cfg ImportConfig) (ImportResult, erro
 		relUpstream = filepath.ToSlash(relUpstream)
 
 		dstRel := KindExternal + "/" + fm.Name
-		dstAbs := filepath.Join(h.cfg.RepoRoot, KindExternal, fm.Name)
-		if err := os.MkdirAll(filepath.Dir(dstAbs), 0o755); err != nil {
-			return ImportResult{}, err
-		}
-		if err := os.RemoveAll(dstAbs); err != nil {
-			return ImportResult{}, fmt.Errorf("clean target %s: %w", dstAbs, err)
-		}
-		if err := copyDir(dir, dstAbs); err != nil {
-			return ImportResult{}, fmt.Errorf("copy skill %s: %w", fm.Name, err)
-		}
-		if _, err := os.Stat(filepath.Join(dstAbs, "LICENSE")); errors.Is(err, os.ErrNotExist) {
-			if srcLicense, readErr := os.ReadFile(filepath.Join(rootDir, "LICENSE")); readErr == nil {
-				_ = os.WriteFile(filepath.Join(dstAbs, "LICENSE"), srcLicense, 0o644)
+		if !cfg.Register {
+			dstAbs := filepath.Join(h.cfg.RepoRoot, KindExternal, fm.Name)
+			if err := os.MkdirAll(filepath.Dir(dstAbs), 0o755); err != nil {
+				return ImportResult{}, err
+			}
+			if err := os.RemoveAll(dstAbs); err != nil {
+				return ImportResult{}, fmt.Errorf("clean target %s: %w", dstAbs, err)
+			}
+			if err := copyDir(dir, dstAbs); err != nil {
+				return ImportResult{}, fmt.Errorf("copy skill %s: %w", fm.Name, err)
+			}
+			if _, err := os.Stat(filepath.Join(dstAbs, "LICENSE")); errors.Is(err, os.ErrNotExist) {
+				if srcLicense, readErr := os.ReadFile(filepath.Join(rootDir, "LICENSE")); readErr == nil {
+					_ = os.WriteFile(filepath.Join(dstAbs, "LICENSE"), srcLicense, 0o644)
+				}
 			}
 		}
 
@@ -147,12 +158,23 @@ func (h *Hive) Import(ctx context.Context, cfg ImportConfig) (ImportResult, erro
 			skillLicense = fm.License
 		}
 
+		skillGroup := strings.TrimSpace(cfg.Group)
+		var existingNote string
+		if idx, exists := byName[fm.Name]; exists {
+			if skillGroup == "" {
+				skillGroup = m.Skills[idx].Group
+			}
+			existingNote = m.Skills[idx].Note
+		}
+
 		skill := Skill{
 			Name:    fm.Name,
 			Kind:    KindExternal,
 			Path:    dstRel,
+			Group:   skillGroup,
 			Version: skillVersion,
 			License: skillLicense,
+			Note:    existingNote,
 			Source: &Source{
 				GuideURL:   cfg.GuideURL,
 				RepoURL:    repoURL,
@@ -191,24 +213,54 @@ func (h *Hive) Import(ctx context.Context, cfg ImportConfig) (ImportResult, erro
 // UpdateConfig configures refreshing existing external skills from their recorded upstreams.
 type UpdateConfig struct {
 	Names      []string
+	Group      string
 	HTTPClient *http.Client
 }
 
 // Update re-imports external skills from the source metadata recorded in skills.manifest.json.
 func (h *Hive) Update(ctx context.Context, cfg UpdateConfig) ([]ImportResult, error) {
+	return h.syncExternal(ctx, cfg, false)
+}
+
+// InstallConfig configures downloading external skills on-demand into external/ using their pinned manifest metadata.
+type InstallConfig struct {
+	Names      []string
+	Group      string
+	All        bool
+	HTTPClient *http.Client
+}
+
+// Install downloads external skills from skills.manifest.json into external/ using each entry's pinned commit/branch and repoPath.
+func (h *Hive) Install(ctx context.Context, cfg InstallConfig) ([]ImportResult, error) {
+	if len(cfg.Names) == 0 && strings.TrimSpace(cfg.Group) == "" && !cfg.All {
+		return nil, fmt.Errorf("%w: specify skill names, --group, or --all", ErrInvalidConfig)
+	}
+	return h.syncExternal(ctx, UpdateConfig{
+		Names:      cfg.Names,
+		Group:      cfg.Group,
+		HTTPClient: cfg.HTTPClient,
+	}, true)
+}
+
+func (h *Hive) syncExternal(ctx context.Context, cfg UpdateConfig, pinned bool) ([]ImportResult, error) {
 	m, err := h.LoadManifest()
 	if err != nil {
 		return nil, err
 	}
 
 	wanted := make(map[string]struct{}, len(cfg.Names))
+	missing := make(map[string]struct{}, len(cfg.Names))
 	for _, n := range cfg.Names {
 		wanted[n] = struct{}{}
+		missing[n] = struct{}{}
 	}
+	hasNameFilter := len(wanted) > 0
+	groupFilter := strings.TrimSpace(cfg.Group)
 
 	type repoGroupKey struct {
 		repoURL string
 		branch  string
+		commit  string
 	}
 	groups := make(map[repoGroupKey][]Skill)
 	var order []repoGroupKey
@@ -217,11 +269,14 @@ func (h *Hive) Update(ctx context.Context, cfg UpdateConfig) ([]ImportResult, er
 		if s.Kind != KindExternal {
 			continue
 		}
-		if len(wanted) > 0 {
+		if groupFilter != "" && s.Group != groupFilter {
+			continue
+		}
+		if hasNameFilter {
 			if _, ok := wanted[s.Name]; !ok {
 				continue
 			}
-			delete(wanted, s.Name)
+			delete(missing, s.Name)
 		}
 		if s.Source == nil || s.Source.RepoURL == "" {
 			return nil, fmt.Errorf("%w: skill %s has no source repoUrl", ErrInvalidManifest, s.Name)
@@ -230,37 +285,30 @@ func (h *Hive) Update(ctx context.Context, cfg UpdateConfig) ([]ImportResult, er
 		if branch == "" {
 			branch = DefaultBranch
 		}
-		key := repoGroupKey{repoURL: s.Source.RepoURL, branch: branch}
+		commit := ""
+		if pinned {
+			commit = strings.TrimSpace(s.Source.Commit)
+		}
+		key := repoGroupKey{repoURL: s.Source.RepoURL, branch: branch, commit: commit}
 		if _, seen := groups[key]; !seen {
 			order = append(order, key)
 		}
 		groups[key] = append(groups[key], s)
 	}
 
-	if len(wanted) > 0 {
-		for missing := range wanted {
-			return nil, fmt.Errorf("%w: %s", ErrSkillNotFound, missing)
+	if len(missing) > 0 {
+		for mName := range missing {
+			return nil, fmt.Errorf("%w: %s", ErrSkillNotFound, mName)
 		}
+	}
+	if len(order) == 0 {
+		return nil, fmt.Errorf("%w: no matching external skills in manifest", ErrSkillNotFound)
 	}
 
 	var results []ImportResult
 	for _, key := range order {
 		skills := groups[key]
-		names := make([]string, 0, len(skills))
-		var guideURL string
-		for _, s := range skills {
-			names = append(names, s.Name)
-			if guideURL == "" && s.Source != nil {
-				guideURL = s.Source.GuideURL
-			}
-		}
-		res, err := h.Import(ctx, ImportConfig{
-			InputURL:   key.repoURL,
-			Branch:     key.branch,
-			Names:      names,
-			GuideURL:   guideURL,
-			HTTPClient: cfg.HTTPClient,
-		})
+		res, err := h.fetchBatchFromArchive(ctx, cfg.HTTPClient, key.repoURL, key.branch, key.commit, skills, pinned)
 		if err != nil {
 			return results, err
 		}
@@ -268,6 +316,162 @@ func (h *Hive) Update(ctx context.Context, cfg UpdateConfig) ([]ImportResult, er
 	}
 
 	return results, nil
+}
+
+func (h *Hive) fetchBatchFromArchive(ctx context.Context, client *http.Client, repoURL, branch, pinnedCommit string, skills []Skill, keepPinnedMeta bool) (ImportResult, error) {
+	owner, repo, canonicalURL, resolvedBranch, err := h.resolveRepoTarget(ctx, ImportConfig{
+		InputURL:   repoURL,
+		Branch:     branch,
+		HTTPClient: client,
+	})
+	if err != nil {
+		return ImportResult{}, err
+	}
+
+	commit := strings.TrimSpace(pinnedCommit)
+	if !keepPinnedMeta || commit == "" {
+		if latest, fetchErr := fetchLatestCommit(ctx, client, owner, repo, resolvedBranch); fetchErr == nil {
+			commit = latest
+		}
+	}
+
+	tmpDir, err := os.MkdirTemp("", "skill-hive-fetch-*")
+	if err != nil {
+		return ImportResult{}, fmt.Errorf("create temp dir: %w", err)
+	}
+	defer func() { _ = os.RemoveAll(tmpDir) }()
+
+	tarPath := filepath.Join(tmpDir, "repo.tar.gz")
+	tarRef := "refs/heads/" + url.PathEscape(resolvedBranch)
+	if commit != "" {
+		tarRef = url.PathEscape(commit)
+	}
+	tarURL := fmt.Sprintf("https://codeload.github.com/%s/%s/tar.gz/%s", owner, repo, tarRef)
+	if err := downloadFile(ctx, client, tarURL, tarPath); err != nil {
+		return ImportResult{}, fmt.Errorf("download tarball: %w", err)
+	}
+
+	extractDir := filepath.Join(tmpDir, "extract")
+	if err := os.MkdirAll(extractDir, 0o755); err != nil {
+		return ImportResult{}, fmt.Errorf("create extract dir: %w", err)
+	}
+	if _, err := h.cfg.Runner.Run(ctx, tmpDir, "tar", "-xzf", tarPath, "-C", extractDir); err != nil {
+		return ImportResult{}, err
+	}
+	rootDir, err := singleSubdir(extractDir)
+	if err != nil {
+		return ImportResult{}, err
+	}
+
+	repoLicense := readLicenseName(filepath.Join(rootDir, "LICENSE"))
+	version := readChangelogVersion(filepath.Join(rootDir, "CHANGELOG.md"))
+
+	m, err := h.LoadManifest()
+	if err != nil {
+		return ImportResult{}, err
+	}
+	byName := make(map[string]int, len(m.Skills))
+	for i, ms := range m.Skills {
+		byName[ms.Name] = i
+	}
+
+	var updated []Skill
+	for _, s := range skills {
+		repoPath := ""
+		var guideURL string
+		if s.Source != nil {
+			repoPath = s.Source.RepoPath
+			guideURL = s.Source.GuideURL
+		}
+		dirs, err := discoverSkillDirs(rootDir, repoPath)
+		if err != nil {
+			return ImportResult{}, err
+		}
+		var matchedDir string
+		var matchedFM Frontmatter
+		for _, dir := range dirs {
+			data, readErr := os.ReadFile(filepath.Join(dir, "SKILL.md"))
+			if readErr != nil {
+				continue
+			}
+			fm, parseErr := ParseFrontmatter(data)
+			if parseErr != nil {
+				continue
+			}
+			if repoPath != "" || fm.Name == s.Name {
+				matchedDir = dir
+				matchedFM = fm
+				break
+			}
+		}
+		if matchedDir == "" {
+			return ImportResult{}, fmt.Errorf("%w: skill %s not found in %s", ErrSkillNotFound, s.Name, canonicalURL)
+		}
+
+		dstAbs := filepath.Join(h.cfg.RepoRoot, filepath.FromSlash(filepath.Clean(s.Path)))
+		if err := os.MkdirAll(filepath.Dir(dstAbs), 0o755); err != nil {
+			return ImportResult{}, err
+		}
+		if err := os.RemoveAll(dstAbs); err != nil {
+			return ImportResult{}, fmt.Errorf("clean target %s: %w", dstAbs, err)
+		}
+		if err := copyDir(matchedDir, dstAbs); err != nil {
+			return ImportResult{}, fmt.Errorf("copy skill %s: %w", s.Name, err)
+		}
+		if _, err := os.Stat(filepath.Join(dstAbs, "LICENSE")); errors.Is(err, os.ErrNotExist) {
+			if srcLicense, readErr := os.ReadFile(filepath.Join(rootDir, "LICENSE")); readErr == nil {
+				_ = os.WriteFile(filepath.Join(dstAbs, "LICENSE"), srcLicense, 0o644)
+			}
+		}
+
+		if !keepPinnedMeta {
+			relUpstream, err := filepath.Rel(rootDir, matchedDir)
+			if err != nil {
+				return ImportResult{}, err
+			}
+			skillVersion := version
+			if skillVersion == "" {
+				skillVersion = matchedFM.Version
+			}
+			if skillVersion == "" {
+				skillVersion = s.Version
+			}
+			skillLicense := repoLicense
+			if skillLicense == "" {
+				skillLicense = matchedFM.License
+			}
+			if skillLicense == "" {
+				skillLicense = s.License
+			}
+			s.Version = skillVersion
+			s.License = skillLicense
+			s.Source = &Source{
+				GuideURL:   guideURL,
+				RepoURL:    canonicalURL,
+				RepoPath:   filepath.ToSlash(relUpstream),
+				Branch:     resolvedBranch,
+				Commit:     commit,
+				ImportedAt: h.cfg.Now().Format("2006-01-02"),
+			}
+			if idx, ok := byName[s.Name]; ok {
+				m.Skills[idx] = s
+			}
+		}
+		updated = append(updated, s)
+	}
+
+	if !keepPinnedMeta {
+		if err := h.SaveManifest(m); err != nil {
+			return ImportResult{}, err
+		}
+	}
+
+	return ImportResult{
+		RepoURL: canonicalURL,
+		Branch:  resolvedBranch,
+		Commit:  commit,
+		Skills:  updated,
+	}, nil
 }
 
 func (h *Hive) resolveRepoTarget(ctx context.Context, cfg ImportConfig) (owner, repo, repoURL, branch string, err error) {

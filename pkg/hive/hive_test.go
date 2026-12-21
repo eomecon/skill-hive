@@ -1,9 +1,12 @@
 package hive
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -277,5 +280,151 @@ func TestSaveManifestDeterministicSort(t *testing.T) {
 	idxZ := bytes.Index(raw, []byte("z-ext"))
 	if !(idxCustom < idxA && idxA < idxZ) {
 		t.Fatalf("manifest order not deterministic:\n%s", string(raw))
+	}
+}
+
+type rewriteTransport struct {
+	base   http.RoundTripper
+	target string
+}
+
+func (r *rewriteTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	cloned := req.Clone(req.Context())
+	cloned.URL.Scheme = "http"
+	cloned.URL.Host = strings.TrimPrefix(r.target, "http://")
+	return r.base.RoundTrip(cloned)
+}
+
+func makeTestTarGz(t *testing.T, prefix string, files map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	gw := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gw)
+	for rel, content := range files {
+		name := prefix + "/" + rel
+		hdr := &tar.Header{
+			Name: name,
+			Mode: 0o644,
+			Size: int64(len(content)),
+		}
+		if err := tw.WriteHeader(hdr); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := io.WriteString(tw, content); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := gw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+func TestLightweightRegisterInstallCleanAndDoctor(t *testing.T) {
+	tarBytes := makeTestTarGz(t, "demo-repo-abc1234", map[string]string{
+		"LICENSE":               "MIT License\n",
+		"skills/alpha/SKILL.md": "---\nname: alpha\ndescription: Alpha skill\n---\n# Alpha\n",
+		"skills/beta/SKILL.md":  "---\nname: beta\ndescription: Beta skill\n---\n# Beta\n",
+	})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/commits/") {
+			_, _ = w.Write([]byte(`{"sha":"abc1234567890"}`))
+			return
+		}
+		_, _ = w.Write(tarBytes)
+	}))
+	defer srv.Close()
+
+	client := &http.Client{Transport: &rewriteTransport{base: srv.Client().Transport, target: srv.URL}}
+	h, err := New(Config{
+		RepoRoot: t.TempDir(),
+		Now:      func() time.Time { return time.Date(2026, 12, 21, 14, 0, 0, 0, time.UTC) },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Register only: updates manifest, leaves external/ empty.
+	reg, err := h.Import(context.Background(), ImportConfig{
+		InputURL:   "demo/repo",
+		Group:      "workflow",
+		Names:      []string{"alpha"},
+		Register:   true,
+		HTTPClient: client,
+	})
+	if err != nil {
+		t.Fatalf("register Import() error: %v", err)
+	}
+	if len(reg.Skills) != 1 || reg.Skills[0].Group != "workflow" {
+		t.Fatalf("unexpected register result: %+v", reg)
+	}
+	if h.IsInstalled(reg.Skills[0]) {
+		t.Fatalf("expected alpha not installed on disk during register")
+	}
+
+	// Doctor in default mode treats uninstalled external cache as healthy.
+	rep, err := h.Doctor()
+	if err != nil {
+		t.Fatalf("Doctor() error: %v", err)
+	}
+	if rep.HasErrors || len(rep.Skills) != 1 || !rep.Skills[0].Optional {
+		t.Fatalf("Doctor() unexpected report: %+v", rep)
+	}
+
+	// Doctor with VerifyDisk flags missing cache.
+	repStrict, err := h.Doctor(DoctorConfig{VerifyDisk: true})
+	if err != nil {
+		t.Fatalf("Doctor(VerifyDisk) error: %v", err)
+	}
+	if !repStrict.HasErrors {
+		t.Fatalf("Doctor(VerifyDisk) expected HasErrors=true")
+	}
+
+	// Install on-demand single skill by name (must only install that 1 skill, not all).
+	single, err := h.Install(context.Background(), InstallConfig{
+		Names:      []string{"alpha"},
+		HTTPClient: client,
+	})
+	if err != nil {
+		t.Fatalf("single Install() error: %v", err)
+	}
+	if len(single) != 1 || len(single[0].Skills) != 1 || single[0].Skills[0].Name != "alpha" {
+		t.Fatalf("single Install() downloaded wrong skills: %+v", single)
+	}
+
+	// Clean single skill and verify group install.
+	if _, err := h.Clean(CleanConfig{Names: []string{"alpha"}}); err != nil {
+		t.Fatalf("single Clean() error: %v", err)
+	}
+
+	// Install on-demand by group.
+	installed, err := h.Install(context.Background(), InstallConfig{
+		Group:      "workflow",
+		HTTPClient: client,
+	})
+	if err != nil {
+		t.Fatalf("Install() error: %v", err)
+	}
+	if len(installed) != 1 || !h.IsInstalled(reg.Skills[0]) {
+		t.Fatalf("expected alpha installed on disk, got %+v", installed)
+	}
+
+	// Clean cached files keeps manifest intact.
+	removed, err := h.Clean(CleanConfig{Group: "workflow"})
+	if err != nil {
+		t.Fatalf("Clean() error: %v", err)
+	}
+	if len(removed) != 1 || removed[0] != "alpha" {
+		t.Fatalf("Clean() removed = %v", removed)
+	}
+	if h.IsInstalled(reg.Skills[0]) {
+		t.Fatalf("expected alpha removed from disk")
+	}
+	listAfter, err := h.List("", "workflow")
+	if err != nil || len(listAfter) != 1 {
+		t.Fatalf("expected manifest entry retained after clean, got %v, err=%v", listAfter, err)
 	}
 }
