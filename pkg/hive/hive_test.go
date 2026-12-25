@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -426,5 +427,58 @@ func TestLightweightRegisterInstallCleanAndDoctor(t *testing.T) {
 	listAfter, err := h.List("", "workflow")
 	if err != nil || len(listAfter) != 1 {
 		t.Fatalf("expected manifest entry retained after clean, got %v, err=%v", listAfter, err)
+	}
+}
+
+func TestFetchFromLocalGitRepoWithoutRegistration(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not available")
+	}
+	src := t.TempDir()
+	skillDir := filepath.Join(src, "skills", "foo-skill")
+	if err := os.MkdirAll(skillDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	skillMD := "---\nname: foo-skill\ndescription: \"Foo skill.\"\nlicense: MIT\n---\n# Foo\n"
+	if err := os.WriteFile(filepath.Join(skillDir, "SKILL.md"), []byte(skillMD), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, "LICENSE"), []byte("MIT License\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runner := ExecRunner{}
+	for _, args := range [][]string{
+		{"init", "--quiet", src},
+		{"-C", src, "config", "user.email", "test@example.com"},
+		{"-C", src, "config", "user.name", "Test"},
+		{"-C", src, "add", "-A"},
+		{"-C", src, "commit", "--quiet", "-m", "init"},
+	} {
+		if _, err := runner.Run(context.Background(), src, "git", args...); err != nil {
+			t.Fatalf("git %v: %v", args, err)
+		}
+	}
+
+	h := newTestHive(t, runner)
+	outDir := t.TempDir()
+	res, err := h.Fetch(context.Background(), FetchConfig{InputURL: src, OutDir: outDir})
+	if err != nil {
+		t.Fatalf("Fetch() unexpected error: %v", err)
+	}
+	if len(res.Skills) != 1 || res.Skills[0].Name != "foo-skill" {
+		t.Fatalf("unexpected fetched skills: %+v", res.Skills)
+	}
+	if res.Commit == "" {
+		t.Fatalf("expected commit sha in result")
+	}
+	dst := filepath.Join(outDir, "foo-skill")
+	if _, err := os.Stat(filepath.Join(dst, "SKILL.md")); err != nil {
+		t.Fatalf("SKILL.md not downloaded: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dst, "LICENSE")); err != nil {
+		t.Fatalf("LICENSE not copied: %v", err)
+	}
+	if _, err := os.Stat(h.ManifestPath()); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("Fetch must not create/update manifest")
 	}
 }

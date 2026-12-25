@@ -24,6 +24,7 @@ Commands:
   install [name ...] [--group <g>] [--all]       Download external skill(s) into external/ cache from manifest
   clean [name ...] [--group <g>] [--all]         Remove cached external skill directories from disk
   import <url|owner/repo> [flags]                Register and immediately install external skill(s)
+  fetch <git-url|path> [flags]                   Download skill(s) from any git repo (self-hosted/local ok) without registering
   update [name ...] [--group <g>]                Refresh external skills to latest upstream & update manifest
   new <name> [--desc "..."] [--group <g>]        Scaffold a new custom skill in custom/<name>
   doctor [--verify-disk]                         Validate manifest, frontmatter & custom/external layout
@@ -95,6 +96,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return runClean(h, cmdArgs, stdout, stderr)
 	case "import":
 		return runImport(ctx, h, cmdArgs, false, stdout, stderr)
+	case "fetch", "download":
+		return runFetch(ctx, h, cmdArgs, stdout, stderr)
 	case "update":
 		return runUpdate(ctx, h, cmdArgs, stdout, stderr)
 	case "new":
@@ -254,6 +257,43 @@ func runImport(ctx context.Context, h *hive.Hive, args []string, registerOnly bo
 	}
 	for _, s := range res.Skills {
 		_, _ = fmt.Fprintf(stdout, "%s %-26s -> %s (group=%s version=%s)\n", verb, s.Name, s.Path, s.Group, s.Version)
+	}
+	return nil
+}
+
+func runFetch(ctx context.Context, h *hive.Hive, args []string, stdout, stderr io.Writer) error {
+	fs := flag.NewFlagSet("fetch", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	branch := fs.String("branch", "", "branch, tag, or commit to download (default: repo HEAD)")
+	repoPath := fs.String("path", "", "subpath inside the repository holding a single skill")
+	skillsFilter := fs.String("skill", "", "comma-separated skill names to download")
+	outDir := fs.String("out", "", "output directory root (default: <repo>/external)")
+	if err := fs.Parse(reorderFlags(args)); err != nil {
+		return err
+	}
+	if fs.NArg() < 1 {
+		return fmt.Errorf("usage: skill-hive fetch <git-url|path> [--branch <ref>] [--path subdir] [--skill a,b] [--out dir]")
+	}
+	var names []string
+	if strings.TrimSpace(*skillsFilter) != "" {
+		for _, part := range strings.Split(*skillsFilter, ",") {
+			if p := strings.TrimSpace(part); p != "" {
+				names = append(names, p)
+			}
+		}
+	}
+	res, err := h.Fetch(ctx, hive.FetchConfig{
+		InputURL: fs.Arg(0),
+		RepoPath: *repoPath,
+		Branch:   *branch,
+		Names:    names,
+		OutDir:   *outDir,
+	})
+	if err != nil {
+		return err
+	}
+	for _, s := range res.Skills {
+		_, _ = fmt.Fprintf(stdout, "downloaded %-24s -> %s (commit=%s version=%s)\n", s.Name, s.Path, res.Commit, s.Version)
 	}
 	return nil
 }

@@ -11,7 +11,7 @@
 ```text
 skill-hive/
 ├── README.md
-├── skills.manifest.json     # 技能清单（85 个外部技能元信息、分组与锁定 commit）
+├── skills.manifest.json     # 技能清单（86 个外部技能元信息、分组与锁定 commit）
 ├── cmd/skill-hive/          # CLI 入口
 ├── pkg/hive/                # 技能登记、按需安装、清理、校验与软链核心包
 ├── external/                # 本地缓存目录（不入库，按需 install / clean）
@@ -35,6 +35,10 @@ go build -o bin/skill-hive ./cmd/skill-hive
 
 # 2. 仅登记上游技能元信息到 manifest（不在本地保留 external/ 文件）
 ./bin/skill-hive register https://github.com/owner/repo --group workflow
+
+# 2.5 不注册、直接从任意 git 仓库下载技能（支持自建 GitLab/Gitea/SSH/本地仓库）
+./bin/skill-hive fetch https://git.example.com/team/skills.git --out ./downloaded
+./bin/skill-hive fetch git@git.example.com:team/skills.git --branch main --path skills/foo --skill foo
 
 # 3. 按需拉取外部技能到本地 external/ 缓存
 ./bin/skill-hive install golang-concurrency
@@ -60,7 +64,7 @@ go build -o bin/skill-hive ./cmd/skill-hive
 
 默认远端仓库：`git@github.com:eomecon/skill-hive.git`。
 
-## 已登记技能清单（共 85 个外部技能）
+## 已登记技能清单（共 86 个外部技能）
 
 所有外部技能均已锁定上游仓库、子路径与 commit SHA，本地不强制保存文件，需要时通过 `skill-hive install` 或 `skill-hive link` 按需获取。
 
@@ -93,6 +97,12 @@ go build -o bin/skill-hive ./cmd/skill-hive
 | [upstash/context7](https://github.com/upstash/context7) | 3 | `context7-cli`、`context7-mcp`、`find-docs` |
 | [anthropics/skills](https://github.com/anthropics/skills) | 3 | `mcp-builder`、`skill-creator`、`webapp-testing` |
 | [obra/superpowers](https://github.com/obra/superpowers) | 3 | `diagnosing-superpowers`、`writing-plans`、`writing-skills` |
+
+### 5. `security`（1 个）
+
+| 来源仓库 | 数量 | 技能列表 |
+| --- | --- | --- |
+| [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | 1 | `security-audit` |
 
 ### 自建技能 (`custom/`)
 
